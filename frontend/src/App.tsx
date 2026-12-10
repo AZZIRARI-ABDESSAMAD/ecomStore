@@ -19,25 +19,40 @@ type OrderForm = {
   cityAddress: string
 }
 
+const productColors = [
+  { name: 'Silver', value: '#c1c0b9' },
+  { name: 'Navy Blue', value: '#113850' },
+  { name: 'Pink', value: '#e8b3ab' },
+  { name: 'Mint Green', value: '#83c8ad' },
+  { name: 'Gray', value: '#68747b' },
+  { name: 'Black', value: '#242424' },
+] as const
+
+type ProductColor = (typeof productColors)[number]['name']
+
 const initialForm: OrderForm = {
   name: '',
   phone: '',
   cityAddress: '',
 }
 
+const initialQuantities: Record<ProductColor, number> = {
+  Silver: 0,
+  'Navy Blue': 0,
+  Pink: 0,
+  'Mint Green': 0,
+  Gray: 0,
+  Black: 1,
+}
+
 function App() {
   const [form, setForm] = useState<OrderForm>(initialForm)
   const [submitted, setSubmitted] = useState(false)
-  const [quantities, setQuantities] = useState<Record<string, number>>({
-    أسود: 1,
-    أزرق: 0,
-    تركواز: 0,
-    وردي: 0,
-  })
+  const [quantities, setQuantities] = useState<Record<ProductColor, number>>(initialQuantities)
   const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0)
   const totalPrice = totalQuantity * 100
 
-  const updateQuantity = (color: string, delta: number) => {
+  const updateQuantity = (color: ProductColor, delta: number) => {
     setQuantities((current) => ({
       ...current,
       [color]: Math.max(0, Math.min(10, current[color] + delta)),
@@ -45,7 +60,7 @@ function App() {
   }
 
   const scrollToOrder = () => {
-    document.querySelector('#order')?.scrollIntoView({ behavior: 'smooth' })
+    document.querySelector('#order-form')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -90,7 +105,7 @@ function App() {
           THERM<span>MUS</span>
         </button>
         <button className="nav-cta" type="button" onClick={scrollToOrder}>
-          طلبي دابا
+          طلب دابا
           <ChevronLeft size={18} />
         </button>
       </nav>
@@ -106,7 +121,7 @@ function App() {
           </h1>
           <p className="hero-lead">
             ThermMus طقم حديث للعزل الحراري، سهل الحمل ومناسب لكل لحظة.
-            خدمتو فالمكتب، فالدار، ولا فالسفر.
+            خليه معاك للخدمة، فالدار، ولا فالسفر.
           </p>
 
           <div className="price-row">
@@ -117,12 +132,12 @@ function App() {
           </div>
 
           <button className="primary-cta" type="button" onClick={scrollToOrder}>
-            دير طلبية
+            طلب دابا
             <ChevronLeft size={21} />
           </button>
 
           <div className="trust-row">
-            <span><Truck size={18} /> توصيل لجميع المدن</span>
+            <span><Truck size={18} /> توصيل مجاني لجميع المدن</span>
             <span><ShieldCheck size={18} /> الدفع عند الاستلام</span>
           </div>
         </div>
@@ -164,7 +179,7 @@ function App() {
 
       <section className="story">
         <div className="story-image">
-          <img src="/images/set.webp" alt="اختيارات الألوان المتوفرة للطقم" loading="lazy" />
+          <img src="/images/colors.webp" alt="ThermMus vacuum bottles in Silver, Navy Blue, Pink, Mint Green, Gray, and Black" loading="lazy" />
         </div>
         <div className="story-copy">
           <span className="section-kicker">حل عملي لكل يوم</span>
@@ -176,7 +191,7 @@ function App() {
           <ul>
             <li><Check /> غلق محكم بدون تسريب</li>
             <li><Check /> خفيف وسهل التنظيف والحمل</li>
-            <li><Check /> تصميم أنيق يناسب كل الأذواق</li>
+            <li><Check /> متوفر بستة ألوان مختلفة</li>
           </ul>
         </div>
       </section>
@@ -191,7 +206,7 @@ function App() {
           </div>
         </div>
 
-        <form className="order-form" onSubmit={handleSubmit}>
+        <form className="order-form" id="order-form" onSubmit={handleSubmit}>
           {submitted ? (
             <div className="success-state">
               <div className="success-icon"><Check /></div>
@@ -200,7 +215,7 @@ function App() {
               <button type="button" onClick={() => {
                 setSubmitted(false)
                 setForm(initialForm)
-                setQuantities({ أسود: 1, أزرق: 0, تركواز: 0, وردي: 0 })
+                setQuantities(initialQuantities)
               }}>
                 طلب جديد
               </button>
@@ -231,7 +246,9 @@ function App() {
                   onChange={handleChange}
                   placeholder="06 XX XX XX XX"
                   inputMode="tel"
-                  pattern="[0-9+\s]{10,16}"
+                  pattern="(?:0?6)(?: ?[0-9]{2}){4}"
+                  maxLength={14}
+                  title="دخل رقم مغربي بصيغة 06 12 34 56 78 أو 6 12 34 56 78"
                   required
                 />
               </label>
@@ -251,12 +268,7 @@ function App() {
                 <fieldset className="color-picker">
                   <legend>اختار الألوان والكمية</legend>
                   <div className="color-options">
-                    {[
-                      { name: 'أسود', value: '#24272b' },
-                      { name: 'أزرق', value: '#315b8a' },
-                      { name: 'تركواز', value: '#74aaa8' },
-                      { name: 'وردي', value: '#cf9ba1' },
-                    ].map((color) => (
+                    {productColors.map((color) => (
                       <div className={`color-option-row ${quantities[color.name] > 0 ? 'active' : ''}`} key={color.name}>
                         <div className="color-name">
                           <span className="color-dot" style={{ backgroundColor: color.value }} />
@@ -291,7 +303,6 @@ function App() {
                 أكد طلبي - {totalPrice} د.م
                 <ChevronLeft size={20} />
               </button>
-              <p className="secure-note"><ShieldCheck size={16} /> ما غاديش يتم خصم أي مبلغ دابا</p>
             </>
           )}
         </form>

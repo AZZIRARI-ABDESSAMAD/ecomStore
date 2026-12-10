@@ -24,7 +24,7 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'regex:/^(?:0?6)(?: ?\d{2}){4}$/D'],
             'city_address' => ['required', 'string', 'max:255'],
             'quantities' => ['required', 'array'],
             'quantities.*' => ['integer', 'min:0', 'max:10'],
