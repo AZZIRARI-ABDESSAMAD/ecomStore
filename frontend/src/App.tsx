@@ -1,0 +1,310 @@
+import { useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import {
+  Check,
+  ChevronLeft,
+  Coffee,
+  Flame,
+  Gift,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react'
+import './App.css'
+
+type OrderForm = {
+  name: string
+  phone: string
+  cityAddress: string
+}
+
+const initialForm: OrderForm = {
+  name: '',
+  phone: '',
+  cityAddress: '',
+}
+
+function App() {
+  const [form, setForm] = useState<OrderForm>(initialForm)
+  const [submitted, setSubmitted] = useState(false)
+  const [quantities, setQuantities] = useState<Record<string, number>>({
+    أسود: 1,
+    أزرق: 0,
+    تركواز: 0,
+    وردي: 0,
+  })
+  const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0)
+  const totalPrice = totalQuantity * 100
+
+  const updateQuantity = (color: string, delta: number) => {
+    setQuantities((current) => ({
+      ...current,
+      [color]: Math.max(0, Math.min(10, current[color] + delta)),
+    }))
+  }
+
+  const scrollToOrder = () => {
+    document.querySelector('#order')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+    fetch(`${apiBaseUrl}/api/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        name: form.name,
+        phone: form.phone,
+        city_address: form.cityAddress,
+        quantities,
+      }),
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          const body = await response.json().catch(() => null)
+          throw new Error(body?.message || 'تعذر إرسال الطلب')
+        }
+        setSubmitted(true)
+      })
+      .catch((error: Error) => {
+        window.alert(error.message)
+      })
+  }
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
+  }
+
+  return (
+    <main dir="rtl" lang="ar-MA">
+      <nav className="nav">
+        <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          THERM<span>MUS</span>
+        </button>
+        <button className="nav-cta" type="button" onClick={scrollToOrder}>
+          طلبي دابا
+          <ChevronLeft size={18} />
+        </button>
+      </nav>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="eyebrow">
+            <span><Gift size={16} /> العرض الخاص</span>
+          </div>
+          <h1>
+            مشروبك يبقى <em>سخون ولا بارد</em>
+            <br />طوال النهار
+          </h1>
+          <p className="hero-lead">
+            ThermMus طقم حديث للعزل الحراري، سهل الحمل ومناسب لكل لحظة.
+            خدمتو فالمكتب، فالدار، ولا فالسفر.
+          </p>
+
+          <div className="price-row">
+            <div>
+              <span className="old-price">150 د.م</span>
+              <strong>100 د.م</strong>
+            </div>
+          </div>
+
+          <button className="primary-cta" type="button" onClick={scrollToOrder}>
+            دير طلبية
+            <ChevronLeft size={21} />
+          </button>
+
+          <div className="trust-row">
+            <span><Truck size={18} /> توصيل لجميع المدن</span>
+            <span><ShieldCheck size={18} /> الدفع عند الاستلام</span>
+          </div>
+        </div>
+
+        <div className="hero-media">
+          <div className="hero-ring">
+            <img
+              src="/images/hero.webp"
+              alt="طقم قارورة وفناجين حرارية"
+              loading="eager"
+              fetchPriority="high"
+            />
+          </div>
+          <div className="floating-card card-hot">
+            <Flame size={21} />
+            <div><strong>12 س</strong><span>سخون</span></div>
+          </div>
+          <div className="floating-card card-cold">
+            <Coffee size={21} />
+            <div><strong>12 س</strong><span>بارد</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="features" aria-label="مميزات المنتوج">
+        <article>
+          <div className="feature-icon"><ShieldCheck /></div>
+          <div><strong>ستانليس ستيل</strong><span>جودة متينة وصحية</span></div>
+        </article>
+        <article>
+          <div className="feature-icon"><Flame /></div>
+          <div><strong>عزل حراري قوي</strong><span>كيحافظ على الحرارة</span></div>
+        </article>
+        <article>
+          <div className="feature-icon"><Coffee /></div>
+          <div><strong>طقم كامل</strong><span>قارورة وثلاثة فناجين</span></div>
+        </article>
+      </section>
+
+      <section className="story">
+        <div className="story-image">
+          <img src="/images/set.webp" alt="اختيارات الألوان المتوفرة للطقم" loading="lazy" />
+        </div>
+        <div className="story-copy">
+          <span className="section-kicker">حل عملي لكل يوم</span>
+          <h2>حرارة أو برودة، كما تختار</h2>
+          <p>
+            سواء كانت قهوتك الصباحية، الماء البارد، أو شايك فطريقك،
+            ThermMus حافظ على درجة مشروبك لفترة أطول.
+          </p>
+          <ul>
+            <li><Check /> غلق محكم بدون تسريب</li>
+            <li><Check /> خفيف وسهل التنظيف والحمل</li>
+            <li><Check /> تصميم أنيق يناسب كل الأذواق</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="order-section" id="order">
+        <div className="order-product">
+          <img src="/images/detail.webp" alt="تفاصيل طقم ThermMus" loading="lazy" />
+          <div>
+            <span>عرض محدود</span>
+            <strong>طقم ThermMus VACUUM</strong>
+            <p>قنينة + فناجين مع صندوق هدية</p>
+          </div>
+        </div>
+
+        <form className="order-form" onSubmit={handleSubmit}>
+          {submitted ? (
+            <div className="success-state">
+              <div className="success-icon"><Check /></div>
+              <h2>توصلنا بطلبك!</h2>
+              <p>غادي نتصلو بك باش نأكدوا التفاصيل.</p>
+              <button type="button" onClick={() => {
+                setSubmitted(false)
+                setForm(initialForm)
+                setQuantities({ أسود: 1, أزرق: 0, تركواز: 0, وردي: 0 })
+              }}>
+                طلب جديد
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="form-heading">
+                <span>كمّلي معلوماتك</span>
+                <h2>دفع عند الاستلام</h2>
+              </div>
+
+              <label>
+                الاسم الكامل
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="مثال: سارة الإدريسي"
+                  required
+                />
+              </label>
+
+              <label>
+                رقم الهاتف
+                <input
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  placeholder="06 XX XX XX XX"
+                  inputMode="tel"
+                  pattern="[0-9+\s]{10,16}"
+                  required
+                />
+              </label>
+
+              <label>
+                المدينة والعنوان
+                <input
+                  name="cityAddress"
+                  value={form.cityAddress}
+                  onChange={handleChange}
+                  placeholder="مثال: طنجة، حي بريجة، زنقة 15..."
+                  required
+                />
+              </label>
+
+              <div className="product-options">
+                <fieldset className="color-picker">
+                  <legend>اختار الألوان والكمية</legend>
+                  <div className="color-options">
+                    {[
+                      { name: 'أسود', value: '#24272b' },
+                      { name: 'أزرق', value: '#315b8a' },
+                      { name: 'تركواز', value: '#74aaa8' },
+                      { name: 'وردي', value: '#cf9ba1' },
+                    ].map((color) => (
+                      <div className={`color-option-row ${quantities[color.name] > 0 ? 'active' : ''}`} key={color.name}>
+                        <div className="color-name">
+                          <span className="color-dot" style={{ backgroundColor: color.value }} />
+                          <strong>{color.name}</strong>
+                        </div>
+                        <div className="quantity-control">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(color.name, -1)}
+                            aria-label={`تنقيص كمية اللون ${color.name}`}
+                            disabled={quantities[color.name] === 0}
+                          >
+                            <Minus size={15} />
+                          </button>
+                          <strong>{quantities[color.name]}</strong>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(color.name, 1)}
+                            aria-label={`زيادة كمية اللون ${color.name}`}
+                            disabled={quantities[color.name] === 10}
+                          >
+                            <Plus size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+
+              <button className="submit-button" type="submit" disabled={totalQuantity === 0}>
+                أكد طلبي - {totalPrice} د.م
+                <ChevronLeft size={20} />
+              </button>
+              <p className="secure-note"><ShieldCheck size={16} /> ما غاديش يتم خصم أي مبلغ دابا</p>
+            </>
+          )}
+        </form>
+      </section>
+
+      <footer>
+        <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          THERM<span>MUS</span>
+        </button>
+        <p>جودة كترافقك فكل لحظة</p>
+      </footer>
+    </main>
+  )
+}
+
+export default App
