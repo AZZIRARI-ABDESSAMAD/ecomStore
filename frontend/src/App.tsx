@@ -14,6 +14,12 @@ import {
 } from 'lucide-react'
 import './App.css'
 
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void
+  }
+}
+
 type OrderForm = {
   name: string
   phone: string
@@ -89,6 +95,11 @@ function App() {
           const body = await response.json().catch(() => null)
           throw new Error(body?.message || 'تعذر إرسال الطلب')
         }
+        window.fbq?.('track', 'Purchase', {
+          value: totalPrice,
+          currency: 'MAD',
+          num_items: totalQuantity,
+        })
         setSubmitted(true)
       })
       .catch((error: Error) => {
