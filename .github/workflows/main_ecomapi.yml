@@ -24,8 +24,26 @@ jobs:
         working-directory: backend
         run: composer install --no-dev --optimize-autoloader --prefer-dist --no-progress
 
-      - name: Copy startup script
-        run: cp azure-startup.sh backend/
+      - name: Create startup script in backend
+        run: |
+          if [ -f azure-startup.sh ]; then
+            cp azure-startup.sh backend/azure-startup.sh
+          elif [ ! -f backend/azure-startup.sh ]; then
+            cat << 'EOF' > backend/azure-startup.sh
+          #!/bin/bash
+          sed -i 's|root /home/site/wwwroot;|root /home/site/wwwroot/public;|g' /etc/nginx/sites-available/default
+          sed -i 's|index  index.php index.html index.htm;|index  index.php index.html index.htm;\n    location / {\n        try_files $uri $uri/ /index.php?$query_string;\n    }|g' /etc/nginx/sites-available/default
+          service nginx reload
+          cd /home/site/wwwroot
+          chmod -R 775 storage bootstrap/cache
+          php artisan storage:link --force || true
+          php artisan migrate --force
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          EOF
+          fi
+          chmod +x backend/azure-startup.sh
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
