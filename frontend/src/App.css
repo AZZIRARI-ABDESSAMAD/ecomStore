@@ -54,7 +54,7 @@ main {
   justify-content: center;
   gap: 10px;
   font-weight: 800;
-  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
 }
 
 .nav-cta {
@@ -523,6 +523,22 @@ main {
   background: #aeb8b2;
   box-shadow: none;
   transform: none;
+}
+
+.submit-button.loading {
+  gap: 8px;
+  opacity: 0.85;
+  cursor: wait;
+}
+
+.spin-icon {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .product-options {

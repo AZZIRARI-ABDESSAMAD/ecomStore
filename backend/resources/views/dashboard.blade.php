@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>لوحة تحكم ThermMus</title>
+  <title>لوحة تحكم ThermMos</title>
   <style>
     :root{--navy:#183154;--green:#72a3a1;--line:#e4e9e5;--bg:#f4f6f4}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial;color:#33423a}
@@ -22,7 +22,7 @@
 <body>
 <div class="shell">
   <aside>
-    <h1>THERM<span>MUS</span></h1>
+    <h1>THERM<span>MOS</span></h1>
     <a href="/dashboard">الطلبات والإحصائيات</a>
   </aside>
   <main>

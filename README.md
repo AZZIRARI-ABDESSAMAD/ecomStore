@@ -1,4 +1,4 @@
-# ThermMus — Installation
+# ThermMos — Installation
 
 This project has two separate applications:
 

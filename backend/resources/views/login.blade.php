@@ -15,7 +15,7 @@
 <body>
   <form class="login" method="POST" action="/login">
     @csrf
-    <h1>لوحة THERMMUS</h1>
+    <h1>لوحة THERMMOS</h1>
     <p class="sub">دخل كلمة السر باش توصل للطلبات والإحصائيات.</p>
     <label>كلمة السر
       <input type="password" name="password" required autofocus>

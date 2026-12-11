@@ -6,6 +6,7 @@ import {
   Coffee,
   Flame,
   Gift,
+  Loader2,
   Minus,
   Plus,
   ShieldCheck,
@@ -48,6 +49,7 @@ const initialQuantities: Record<ProductColor, number> = {
 function App() {
   const [form, setForm] = useState<OrderForm>(initialForm)
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [quantities, setQuantities] = useState<Record<ProductColor, number>>(initialQuantities)
   const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0)
   const totalPrice = totalQuantity * 100
@@ -65,6 +67,9 @@ function App() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isSubmitting) return
+
+    setIsSubmitting(true)
     const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
     fetch(`${apiBaseUrl}/api/orders`, {
       method: 'POST',
@@ -89,6 +94,9 @@ function App() {
       .catch((error: Error) => {
         window.alert(error.message)
       })
+      .finally(() => {
+        setIsSubmitting(false)
+      })
   }
 
   const handleChange = (
@@ -102,7 +110,7 @@ function App() {
     <main dir="rtl" lang="ar-MA">
       <nav className="nav">
         <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          THERM<span>MUS</span>
+          THERM<span>MOS</span>
         </button>
         <button className="nav-cta" type="button" onClick={scrollToOrder}>
           طلب دابا
@@ -120,7 +128,7 @@ function App() {
             <br />طوال النهار
           </h1>
           <p className="hero-lead">
-            ThermMus طقم حديث للعزل الحراري، سهل الحمل ومناسب لكل لحظة.
+            ThermMos طقم حديث للعزل الحراري، سهل الحمل ومناسب لكل لحظة.
             خليه معاك للخدمة، فالدار، ولا فالسفر.
           </p>
 
@@ -179,14 +187,14 @@ function App() {
 
       <section className="story">
         <div className="story-image">
-          <img src="/images/colors.webp" alt="ThermMus vacuum bottles in Silver, Navy Blue, Pink, Mint Green, Gray, and Black" loading="lazy" />
+          <img src="/images/colors.webp" alt="ThermMos vacuum bottles in Silver, Navy Blue, Pink, Mint Green, Gray, and Black" loading="lazy" />
         </div>
         <div className="story-copy">
           <span className="section-kicker">حل عملي لكل يوم</span>
           <h2>حرارة أو برودة، كما تختار</h2>
           <p>
             سواء كانت قهوتك الصباحية، الماء البارد، أو شايك فطريقك،
-            ThermMus حافظ على درجة مشروبك لفترة أطول.
+            ThermMos حافظ على درجة مشروبك لفترة أطول.
           </p>
           <ul>
             <li><Check /> غلق محكم بدون تسريب</li>
@@ -198,10 +206,10 @@ function App() {
 
       <section className="order-section" id="order">
         <div className="order-product">
-          <img src="/images/detail.webp" alt="تفاصيل طقم ThermMus" loading="lazy" />
+          <img src="/images/detail.webp" alt="تفاصيل طقم ThermMos" loading="lazy" />
           <div>
             <span>عرض محدود</span>
-            <strong>طقم ThermMus VACUUM</strong>
+            <strong>طقم ThermMos VACUUM</strong>
             <p>قنينة + فناجين مع صندوق هدية</p>
           </div>
         </div>
@@ -299,9 +307,22 @@ function App() {
                 </fieldset>
               </div>
 
-              <button className="submit-button" type="submit" disabled={totalQuantity === 0}>
-                أكد طلبي - {totalPrice} د.م
-                <ChevronLeft size={20} />
+              <button
+                className={`submit-button${isSubmitting ? ' loading' : ''}`}
+                type="submit"
+                disabled={totalQuantity === 0 || isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    جاري إرسال طلبك...
+                    <Loader2 size={20} className="spin-icon" />
+                  </>
+                ) : (
+                  <>
+                    أكد طلبي - {totalPrice} د.م
+                    <ChevronLeft size={20} />
+                  </>
+                )}
               </button>
             </>
           )}
@@ -310,7 +331,7 @@ function App() {
 
       <footer>
         <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          THERM<span>MUS</span>
+          THERM<span>MOS</span>
         </button>
         <p>جودة كترافقك فكل لحظة</p>
       </footer>
