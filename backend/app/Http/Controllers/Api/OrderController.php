@@ -61,10 +61,11 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($id);
         $validated = $request->validate([
-            'status' => ['required', Rule::in(['new', 'confirmed', 'shipped', 'delivered', 'cancelled'])],
+            'status' => ['required', Rule::in(Order::statusInputValues())],
             'note' => ['nullable', 'string', 'max:1000'],
         ]);
         $order->update($validated);
+
         return response()->json($order);
     }
 
@@ -74,6 +75,7 @@ class OrderController extends Controller
     public function destroy(string $id)
     {
         Order::findOrFail($id)->delete();
+
         return response()->json(['message' => 'تم حذف الطلب']);
     }
 }
