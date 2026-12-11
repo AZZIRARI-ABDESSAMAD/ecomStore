@@ -26,15 +26,14 @@ jobs:
 
       - name: Create startup script in backend
         run: |
-          if [ -f azure-startup.sh ]; then
-            cp azure-startup.sh backend/azure-startup.sh
-          elif [ ! -f backend/azure-startup.sh ]; then
-            cat << 'EOF' > backend/azure-startup.sh
+          cat << 'EOF' > backend/azure-startup.sh
           #!/bin/bash
           sed -i 's|root /home/site/wwwroot;|root /home/site/wwwroot/public;|g' /etc/nginx/sites-available/default
-          sed -i 's|index  index.php index.html index.htm;|index  index.php index.html index.htm;\n    location / {\n        try_files $uri $uri/ /index.php?$query_string;\n    }|g' /etc/nginx/sites-available/default
-          service nginx reload
+          sed -i 's|hostingstart.html;|hostingstart.html;\n        try_files $uri $uri/ /index.php?$query_string;|g' /etc/nginx/sites-available/default
+          sed -i 's|fastcgi_intercept_errors on;|fastcgi_intercept_errors off;|g' /etc/nginx/sites-available/default
+          nginx -s reload
           cd /home/site/wwwroot
+          mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data
           chmod -R 775 storage bootstrap/cache
           php artisan storage:link --force || true
           php artisan migrate --force
@@ -42,7 +41,6 @@ jobs:
           php artisan route:cache
           php artisan view:cache
           EOF
-          fi
           chmod +x backend/azure-startup.sh
 
       - name: Upload artifact for deployment job
