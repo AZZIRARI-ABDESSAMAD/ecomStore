@@ -35,6 +35,11 @@ class DashboardOperationsTest extends TestCase
             ->assertSee('Navy Blue: 3')
             ->assertSee('Pink: 2')
             ->assertSee('dir="ltr"', false)
+            ->assertSee('action="/dashboard"', false)
+            ->assertSee('data-status-url="/dashboard/orders/', false)
+            ->assertSee('data-note-url="/dashboard/orders/', false)
+            ->assertSee('data-delete-url="/dashboard/orders/', false)
+            ->assertSee("searchInput.addEventListener('input', updateVisibleOrders);", false)
             ->assertSee('Out for Delivery');
     }
 

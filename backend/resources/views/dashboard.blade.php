@@ -248,7 +248,7 @@
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="{{ route('dashboard') }}">THERM<span>MOS</span></a>
+    <a class="brand" href="/dashboard">THERM<span>MOS</span></a>
     <div class="topbar-actions">
       <span class="workspace-label">Cash on Delivery Operations</span>
       <form method="POST" action="/logout">
@@ -298,7 +298,7 @@
       @endphp
       @foreach($tabs as $key => $label)
         <a class="tab {{ $activeStatus === $key ? 'active' : '' }}"
-           href="{{ route('dashboard', ['status' => $key, 'search' => $search]) }}"
+           href="/dashboard?status={{ urlencode($key) }}&amp;search={{ urlencode($search) }}"
            aria-current="{{ $activeStatus === $key ? 'page' : 'false' }}">
           {{ $label }}
           <span class="tab-count" data-status-count="{{ $key }}">{{ number_format($statusCounts[$key]) }}</span>
@@ -306,7 +306,7 @@
       @endforeach
     </nav>
     <div class="search-row">
-      <form class="search-form" id="search-form" method="GET" action="{{ route('dashboard') }}" role="search">
+      <form class="search-form" id="search-form" method="GET" action="/dashboard" role="search">
         <input type="hidden" name="status" value="{{ $activeStatus }}">
         <input class="search-input" id="order-search" type="search" name="search" value="{{ $search }}"
                placeholder="Search name, phone, city or address..." aria-label="Search orders">
@@ -364,8 +364,10 @@
                 ->map(fn ($quantity, $color) => $color.': '.(int) $quantity)
                 ->implode(', ');
               $message = "السلام عليكم {$order->name}، معاك ThermMos. توصلنا بالطلبية ديالك ({$items} - {$order->total} د.م) لـ {$order->city_address}. واش نأكدو الإرسال؟";
+              $phoneSearch = preg_replace('/\D+/', '', $order->phone) ?? '';
+              $searchText = strtolower(implode(' ', [$order->name, $order->phone, $phoneSearch, $order->city_address]));
             @endphp
-            <tr data-order-row data-order-id="{{ $order->id }}">
+            <tr data-order-row data-order-id="{{ $order->id }}" data-search-text="{{ $searchText }}">
               <td class="order-id" data-label="Order">#{{ $order->id }}</td>
               <td data-label="Customer"><span class="customer-name">{{ $order->name }}</span></td>
               <td data-label="Phone">
@@ -393,7 +395,7 @@
               <td data-label="Total"><span class="order-total">{{ number_format($order->total) }} MAD</span></td>
               <td data-label="Status">
                 <select class="status-select status-{{ $order->status }}"
-                        data-status-url="{{ route('dashboard.orders.status', $order) }}"
+                        data-status-url="/dashboard/orders/{{ $order->id }}/status"
                         data-saved-status="{{ $order->status }}"
                         aria-label="Status for order {{ $order->id }}">
                   @foreach(\App\Models\Order::STATUSES as $value => $label)
@@ -403,14 +405,14 @@
               </td>
               <td data-label="Order note">
                 <input class="note-input" type="text" maxlength="1000" value="{{ $order->note }}"
-                       data-note-url="{{ route('dashboard.orders.note', $order) }}"
+                       data-note-url="/dashboard/orders/{{ $order->id }}/note"
                        data-saved-note="{{ $order->note }}"
                        aria-label="Note for order {{ $order->id }}" placeholder="Add note...">
               </td>
               <td data-label="Created"><time class="date" datetime="{{ $order->created_at?->toIso8601String() }}">{{ $order->created_at?->format('M j, Y H:i') ?? '—' }}</time></td>
               <td data-label="Actions">
-                <form method="POST" action="{{ route('dashboard.orders.destroy', $order) }}"
-                      data-delete-form data-delete-url="{{ route('dashboard.orders.destroy', $order) }}"
+                <form method="POST" action="/dashboard/orders/{{ $order->id }}"
+                      data-delete-form data-delete-url="/dashboard/orders/{{ $order->id }}"
                       onsubmit="return confirm('Are you sure you want to delete this order?')">
                   @csrf
                   @method('DELETE')
@@ -483,16 +485,42 @@
     resultCount.textContent = `${formatNumber(total)} ${total === 1 ? 'order' : 'orders'}`;
     row.remove();
 
-    if (!document.querySelector('[data-order-row]')) {
-      const emptyRow = document.createElement('tr');
-      const emptyCell = document.createElement('td');
-      emptyCell.className = 'empty';
-      emptyCell.colSpan = 10;
-      emptyCell.textContent = total === 0
-        ? 'No orders match your filters.'
-        : 'No orders left on this page. Try the previous page.';
-      emptyRow.append(emptyCell);
-      document.querySelector('#orders-body').append(emptyRow);
+    updateVisibleOrders();
+  }
+
+  function updateVisibleOrders() {
+    const query = searchInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+    document.querySelectorAll('[data-order-row]').forEach((row) => {
+      const matches = row.dataset.searchText.includes(query);
+      row.hidden = !matches;
+      if (matches) visibleCount++;
+    });
+
+    let emptyRow = document.querySelector('#empty-orders-row');
+    if (visibleCount === 0) {
+      if (!emptyRow) {
+        emptyRow = document.createElement('tr');
+        emptyRow.id = 'empty-orders-row';
+        const emptyCell = document.createElement('td');
+        emptyCell.className = 'empty';
+        emptyCell.colSpan = 10;
+        emptyRow.append(emptyCell);
+        document.querySelector('#orders-body').append(emptyRow);
+      }
+      emptyRow.querySelector('.empty').textContent = query
+        ? 'No matching orders on this page.'
+        : 'No orders match your filters.';
+    } else {
+      emptyRow?.remove();
+    }
+
+    const resultCount = document.querySelector('#result-count');
+    if (query) {
+      resultCount.textContent = `${formatNumber(visibleCount)} shown on this page`;
+    } else {
+      const total = Number(resultCount.dataset.resultTotal);
+      resultCount.textContent = `${formatNumber(total)} ${total === 1 ? 'order' : 'orders'}`;
     }
   }
 
@@ -588,12 +616,12 @@
     });
   });
 
-  const searchForm = document.querySelector('#search-form');
   const searchInput = document.querySelector('#order-search');
-  let searchTimer;
-  searchInput.addEventListener('input', () => {
-    window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => searchForm.requestSubmit(), 300);
+  const searchForm = document.querySelector('#search-form');
+  searchInput.addEventListener('input', updateVisibleOrders);
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    updateVisibleOrders();
   });
 </script>
 </body>
