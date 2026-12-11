@@ -43,7 +43,7 @@ const initialQuantities: Record<ProductColor, number> = {
   Pink: 0,
   'Mint Green': 0,
   Gray: 0,
-  Black: 1,
+  Black: 0,
 }
 
 function App() {
