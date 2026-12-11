@@ -506,6 +506,11 @@ main {
   transition: border .2s ease, box-shadow .2s ease;
 }
 
+.order-form input[name="phone"] {
+  direction: ltr;
+  text-align: left;
+}
+
 .order-form input:focus {
   border-color: #86adac;
   box-shadow: 0 0 0 3px rgba(134,173,172,.12);

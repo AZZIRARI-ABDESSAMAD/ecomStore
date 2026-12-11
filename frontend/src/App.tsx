@@ -242,12 +242,12 @@ function App() {
           ) : (
             <>
               <div className="form-heading">
-                <span>كمّلي معلوماتك</span>
+              <span>كمّل معلوماتك</span>
                 <h2>دفع عند الاستلام</h2>
               </div>
 
               <label>
-                الاسم الكامل
+              الاسم
                 <input
                   name="name"
                   value={form.name}
@@ -264,6 +264,7 @@ function App() {
                   value={form.phone}
                   onChange={handleChange}
                   placeholder="06 XX XX XX XX"
+                  dir="ltr"
                   inputMode="tel"
                   pattern="(?:0?6)(?: ?[0-9]{2}){4}"
                   maxLength={14}
