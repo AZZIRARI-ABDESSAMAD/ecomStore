@@ -219,7 +219,7 @@ function App() {
             <div className="success-state">
               <div className="success-icon"><Check /></div>
               <h2>توصلنا بطلبك!</h2>
-              <p>غادي نتصلو بك باش نأكدوا التفاصيل.</p>
+              <p>غادي نتاصلو بيك باش نأكدو الطلبية.</p>
               <button type="button" onClick={() => {
                 setSubmitted(false)
                 setForm(initialForm)
