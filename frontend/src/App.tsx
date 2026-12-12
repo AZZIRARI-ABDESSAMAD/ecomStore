@@ -252,7 +252,7 @@ function App() {
                   name="name"
                   value={form.name}
                   onChange={handleChange}
-                  placeholder="مثال: سارة الإدريسي"
+                  placeholder="مثال: سارة"
                   required
                 />
               </label>
