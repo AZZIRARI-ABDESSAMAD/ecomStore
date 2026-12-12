@@ -60,10 +60,11 @@ main {
 .nav-cta {
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #cad4d0;
+  border: 0;
   border-radius: 10px;
-  color: var(--navy);
-  background: rgba(255,255,255,.75);
+  color: white;
+  background: var(--navy);
+  box-shadow: 0 12px 26px rgba(24,49,84,.15);
 }
 
 .hero {
