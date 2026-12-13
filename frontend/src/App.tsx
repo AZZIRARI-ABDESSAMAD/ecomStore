@@ -279,7 +279,7 @@ function App() {
                   name="cityAddress"
                   value={form.cityAddress}
                   onChange={handleChange}
-                  placeholder="مثال: طنجة، حي بريجة، زنقة 15..."
+                  placeholder="مثال: المدينة، الحي، الزنقة..."
                   required
                 />
               </label>
