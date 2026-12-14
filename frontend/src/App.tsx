@@ -132,6 +132,21 @@ function App() {
           طلب دابا
           <ChevronLeft size={18} />
         </button>
+        <div className="nav-order-actions">
+          <button className="nav-cta" type="button" onClick={scrollToOrder}>
+            طلب عبر الموقع
+            <ChevronLeft size={18} />
+          </button>
+          <a
+            className="nav-whatsapp-cta"
+            href={whatsappOrderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={18} aria-hidden="true" />
+            اطلب عبر واتساب
+          </a>
+        </div>
       </nav>
 
       <section className="hero">
