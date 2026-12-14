@@ -7,6 +7,7 @@ import {
   Flame,
   Gift,
   Loader2,
+  MessageCircle,
   Minus,
   Plus,
   ShieldCheck,
@@ -27,12 +28,12 @@ type OrderForm = {
 }
 
 const productColors = [
-  { name: 'Silver', value: '#c1c0b9' },
-  { name: 'Navy Blue', value: '#113850' },
-  { name: 'Pink', value: '#e8b3ab' },
-  { name: 'Mint Green', value: '#83c8ad' },
-  { name: 'Gray', value: '#68747b' },
-  { name: 'Black', value: '#242424' },
+  { name: 'Silver', label: 'فضي', value: '#c1c0b9', available: false },
+  { name: 'Navy Blue', label: 'أزرق غامق', value: '#113850', available: true },
+  { name: 'Pink', label: 'وردي', value: '#e8b3ab', available: false },
+  { name: 'Mint Green', label: 'أخضر فاتح', value: '#83c8ad', available: false },
+  { name: 'Gray', label: 'رمادي', value: '#68747b', available: false },
+  { name: 'Black', label: 'كحل', value: '#242424', available: false },
 ] as const
 
 type ProductColor = (typeof productColors)[number]['name']
@@ -45,12 +46,16 @@ const initialForm: OrderForm = {
 
 const initialQuantities: Record<ProductColor, number> = {
   Silver: 0,
-  'Navy Blue': 0,
+  'Navy Blue': 1,
   Pink: 0,
   'Mint Green': 0,
   Gray: 0,
   Black: 0,
 }
+
+const whatsappOrderUrl = `https://wa.me/212663135989?text=${encodeURIComponent(
+  'السلام عليكم، بغيت نطلب طقم تيرموس + 3 كيسان (اللون الأزرق الغامق - 100 درهم)',
+)}`
 
 function App() {
   const [form, setForm] = useState<OrderForm>(initialForm)
@@ -150,10 +155,21 @@ function App() {
             </div>
           </div>
 
-          <button className="primary-cta" type="button" onClick={scrollToOrder}>
-            طلب دابا
-            <ChevronLeft size={21} />
-          </button>
+          <div className="hero-order-actions">
+            <button className="primary-cta" type="button" onClick={scrollToOrder}>
+              طلب عبر الموقع
+              <ChevronLeft size={21} />
+            </button>
+            <a
+              className="whatsapp-order-button hero-whatsapp-button"
+              href={whatsappOrderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={20} aria-hidden="true" />
+              اطلب عبر واتساب 📲
+            </a>
+          </div>
 
           <div className="trust-row">
             <span><Truck size={18} /> توصيل مجاني لجميع المدن</span>
@@ -287,34 +303,44 @@ function App() {
               <div className="product-options">
                 <fieldset className="color-picker">
                   <legend>اختار الألوان والكمية</legend>
+                  <p className="stock-urgency">
+                    ⚠️ الكمية محدودة: باقي اللون الأزرق الغامق فقط في المخزون
+                  </p>
                   <div className="color-options">
-                    {productColors.map((color) => (
-                      <div className={`color-option-row ${quantities[color.name] > 0 ? 'active' : ''}`} key={color.name}>
-                        <div className="color-name">
-                          <span className="color-dot" style={{ backgroundColor: color.value }} />
-                          <strong>{color.name}</strong>
+                    {productColors.map((color) => {
+                      const soldOut = !color.available
+                      return (
+                        <div
+                          className={`color-option-row${quantities[color.name] > 0 ? ' active' : ''}${soldOut ? ' out-of-stock' : ''}`}
+                          key={color.name}
+                        >
+                          <div className="color-name">
+                            <span className="color-dot" style={{ backgroundColor: color.value }} />
+                            <strong>{color.label}</strong>
+                            {soldOut && <span className="stock-badge">نفد من المخزون</span>}
+                          </div>
+                          <div className="quantity-control">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(color.name, -1)}
+                              aria-label={`تنقيص كمية اللون ${color.label}`}
+                              disabled={soldOut || quantities[color.name] === 0}
+                            >
+                              <Minus size={15} />
+                            </button>
+                            <strong>{quantities[color.name]}</strong>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(color.name, 1)}
+                              aria-label={`زيادة كمية اللون ${color.label}`}
+                              disabled={soldOut || quantities[color.name] === 10}
+                            >
+                              <Plus size={15} />
+                            </button>
+                          </div>
                         </div>
-                        <div className="quantity-control">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(color.name, -1)}
-                            aria-label={`تنقيص كمية اللون ${color.name}`}
-                            disabled={quantities[color.name] === 0}
-                          >
-                            <Minus size={15} />
-                          </button>
-                          <strong>{quantities[color.name]}</strong>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(color.name, 1)}
-                            aria-label={`زيادة كمية اللون ${color.name}`}
-                            disabled={quantities[color.name] === 10}
-                          >
-                            <Plus size={15} />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 </fieldset>
               </div>
@@ -336,6 +362,15 @@ function App() {
                   </>
                 )}
               </button>
+              <a
+                className="whatsapp-order-button"
+                href={whatsappOrderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={20} aria-hidden="true" />
+                اطلب مباشرة عبر واتساب 📲
+              </a>
             </>
           )}
         </form>

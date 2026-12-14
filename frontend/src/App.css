@@ -524,6 +524,47 @@ main {
   margin-top: 8px;
 }
 
+.whatsapp-order-button {
+  order: 5;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #25d366;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.whatsapp-order-button:hover {
+  transform: translateY(-2px);
+  background: #20bd5a;
+  box-shadow: 0 12px 26px rgba(37,211,102,.2);
+}
+
+.hero-order-actions {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-order-actions > .primary-cta,
+.hero-whatsapp-button {
+  width: 200px;
+  min-height: 54px;
+  box-sizing: border-box;
+  margin: 0;
+}
+
 .submit-button:disabled {
   cursor: not-allowed;
   background: #aeb8b2;
@@ -566,6 +607,14 @@ main {
   font-weight: 800;
 }
 
+.stock-urgency {
+  margin: 0 0 9px;
+  color: #a85e3d;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
 .color-options {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -591,9 +640,15 @@ main {
   box-shadow: 0 0 0 3px rgba(134,173,172,.08);
 }
 
+.color-option-row.out-of-stock {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .color-name {
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
 }
@@ -601,6 +656,16 @@ main {
 .color-name strong {
   color: var(--navy);
   font-size: 12px;
+}
+
+.stock-badge {
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #f5e8e8;
+  color: #a24f4f;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .color-dot {
