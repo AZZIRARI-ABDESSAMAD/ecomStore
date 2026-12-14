@@ -187,7 +187,7 @@ function App() {
           </div>
 
           <div className="trust-row">
-            <span><Truck size={18} /> توصيل مجاني لجميع المدن</span>
+            <span><Truck size={18} /> توصيل لجميع المدن (مجاني في طنجة)</span>
             <span><ShieldCheck size={18} /> الدفع عند الاستلام</span>
           </div>
         </div>
