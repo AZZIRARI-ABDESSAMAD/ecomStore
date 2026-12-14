@@ -134,7 +134,7 @@ function App() {
         </button>
         <div className="nav-order-actions">
           <button className="nav-cta" type="button" onClick={scrollToOrder}>
-            طلب عبر الموقع
+            تسجيل طلب
             <ChevronLeft size={18} />
           </button>
           <a
@@ -172,7 +172,7 @@ function App() {
 
           <div className="hero-order-actions">
             <button className="primary-cta" type="button" onClick={scrollToOrder}>
-              طلب عبر الموقع
+              تسجيل طلب
               <ChevronLeft size={21} />
             </button>
             <a
