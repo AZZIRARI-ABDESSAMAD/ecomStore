@@ -36,7 +36,7 @@ class OrderController extends Controller
         $order = Order::create([
             ...$validated,
             'quantity' => $quantity,
-            'total' => $quantity * 119,
+            'total' => $this->getTotalPrice($quantity),
             'status' => 'new',
         ]);
 
@@ -77,5 +77,14 @@ class OrderController extends Controller
         Order::findOrFail($id)->delete();
 
         return response()->json(['message' => 'تم حذف الطلب']);
+    }
+
+    private function getTotalPrice(int $quantity): int
+    {
+        if ($quantity <= 1) {
+            return $quantity * 119;
+        }
+
+        return 230 + (($quantity - 2) * 120);
     }
 }

@@ -11,6 +11,39 @@ class DashboardOperationsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_order_totals_use_quantity_pricing(): void
+    {
+        $this->postJson('/api/orders', [
+            'name' => 'Sara',
+            'phone' => '0612345678',
+            'city_address' => 'Casablanca',
+            'quantities' => ['Black' => 2],
+        ])
+            ->assertCreated()
+            ->assertJsonPath('order.quantity', 2)
+            ->assertJsonPath('order.total', 230);
+
+        $this->postJson('/api/orders', [
+            'name' => 'Sara',
+            'phone' => '0612345678',
+            'city_address' => 'Casablanca',
+            'quantities' => ['Black' => 3],
+        ])
+            ->assertCreated()
+            ->assertJsonPath('order.quantity', 3)
+            ->assertJsonPath('order.total', 350);
+
+        $this->postJson('/api/orders', [
+            'name' => 'Sara',
+            'phone' => '0612345678',
+            'city_address' => 'Casablanca',
+            'quantities' => ['Black' => 4],
+        ])
+            ->assertCreated()
+            ->assertJsonPath('order.quantity', 4)
+            ->assertJsonPath('order.total', 470);
+    }
+
     public function test_dashboard_reports_cod_revenue_and_confirmed_pack_quantities(): void
     {
         $this->withSession(['admin_authenticated' => true]);

@@ -53,13 +53,18 @@ const initialQuantities: Record<ProductColor, number> = {
   Black: 0,
 }
 
+const getTotalPrice = (quantity: number) => {
+  if (quantity <= 1) return quantity * 119
+  return 230 + (quantity - 2) * 120
+}
+
 function App() {
   const [form, setForm] = useState<OrderForm>(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quantities, setQuantities] = useState<Record<ProductColor, number>>(initialQuantities)
   const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0)
-  const totalPrice = totalQuantity * 119
+  const totalPrice = getTotalPrice(totalQuantity)
   const selectedColors = productColors
     .filter((color) => quantities[color.name] > 0)
     .map((color) => `${color.label} × ${quantities[color.name]}`)
