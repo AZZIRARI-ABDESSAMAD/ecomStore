@@ -28,12 +28,12 @@ type OrderForm = {
 }
 
 const productColors = [
-  { name: 'Silver', label: 'فضي', value: '#c1c0b9', available: false },
+  { name: 'Silver', label: 'فضي', value: '#c1c0b9', available: true },
   { name: 'Navy Blue', label: 'أزرق غامق', value: '#113850', available: true },
-  { name: 'Pink', label: 'وردي', value: '#e8b3ab', available: false },
-  { name: 'Mint Green', label: 'أخضر فاتح', value: '#83c8ad', available: false },
-  { name: 'Gray', label: 'رمادي', value: '#68747b', available: false },
-  { name: 'Black', label: 'كحل', value: '#242424', available: false },
+  { name: 'Pink', label: 'وردي', value: '#e8b3ab', available: true },
+  { name: 'Mint Green', label: 'أخضر فاتح', value: '#83c8ad', available: true },
+  { name: 'Gray', label: 'رمادي', value: '#68747b', available: true },
+  { name: 'Black', label: 'كحل', value: '#242424', available: true },
 ] as const
 
 type ProductColor = (typeof productColors)[number]['name']
@@ -46,16 +46,12 @@ const initialForm: OrderForm = {
 
 const initialQuantities: Record<ProductColor, number> = {
   Silver: 0,
-  'Navy Blue': 1,
+  'Navy Blue': 0,
   Pink: 0,
   'Mint Green': 0,
   Gray: 0,
   Black: 0,
 }
-
-const whatsappOrderUrl = `https://wa.me/212663135989?text=${encodeURIComponent(
-  'السلام عليكم، بغيت نطلب طقم تيرموس + 3 كيسان (اللون الأزرق الغامق - 100 درهم)',
-)}`
 
 function App() {
   const [form, setForm] = useState<OrderForm>(initialForm)
@@ -63,7 +59,15 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quantities, setQuantities] = useState<Record<ProductColor, number>>(initialQuantities)
   const totalQuantity = Object.values(quantities).reduce((sum, value) => sum + value, 0)
-  const totalPrice = totalQuantity * 100
+  const totalPrice = totalQuantity * 119
+  const selectedColors = productColors
+    .filter((color) => quantities[color.name] > 0)
+    .map((color) => `${color.label} × ${quantities[color.name]}`)
+  const whatsappOrderUrl = `https://wa.me/212663135989?text=${encodeURIComponent(
+    selectedColors.length > 0
+      ? `السلام عليكم، بغيت نطلب طقم تيرموس + 3 كيسان (${selectedColors.join('، ')} - ${totalPrice} درهم)`
+      : 'السلام عليكم، بغيت نطلب طقم تيرموس + 3 كيسان',
+  )}`
 
   const updateQuantity = (color: ProductColor, delta: number) => {
     setQuantities((current) => ({
@@ -166,7 +170,7 @@ function App() {
           <div className="price-row">
             <div>
               <span className="old-price">150 د.م</span>
-              <strong>100 د.م</strong>
+              <strong>119 د.م</strong>
             </div>
           </div>
 
@@ -187,7 +191,7 @@ function App() {
           </div>
 
           <div className="trust-row">
-            <span><Truck size={18} /> توصيل لجميع المدن (مجاني في طنجة)</span>
+            <span><Truck size={18} /> توصيل مجاني لجميع المدن</span>
             <span><ShieldCheck size={18} /> الدفع عند الاستلام</span>
           </div>
         </div>
@@ -318,28 +322,23 @@ function App() {
               <div className="product-options">
                 <fieldset className="color-picker">
                   <legend>اختار الألوان والكمية</legend>
-                  <p className="stock-urgency">
-                    ⚠️ الكمية محدودة: باقي اللون الأزرق الغامق فقط في المخزون
-                  </p>
                   <div className="color-options">
                     {productColors.map((color) => {
-                      const soldOut = !color.available
                       return (
                         <div
-                          className={`color-option-row${quantities[color.name] > 0 ? ' active' : ''}${soldOut ? ' out-of-stock' : ''}`}
+                          className={`color-option-row${quantities[color.name] > 0 ? ' active' : ''}`}
                           key={color.name}
                         >
                           <div className="color-name">
                             <span className="color-dot" style={{ backgroundColor: color.value }} />
                             <strong>{color.label}</strong>
-                            {soldOut && <span className="stock-badge">نفد من المخزون</span>}
                           </div>
                           <div className="quantity-control">
                             <button
                               type="button"
                               onClick={() => updateQuantity(color.name, -1)}
                               aria-label={`تنقيص كمية اللون ${color.label}`}
-                              disabled={soldOut || quantities[color.name] === 0}
+                              disabled={quantities[color.name] === 0}
                             >
                               <Minus size={15} />
                             </button>
@@ -348,7 +347,7 @@ function App() {
                               type="button"
                               onClick={() => updateQuantity(color.name, 1)}
                               aria-label={`زيادة كمية اللون ${color.label}`}
-                              disabled={soldOut || quantities[color.name] === 10}
+                              disabled={quantities[color.name] === 10}
                             >
                               <Plus size={15} />
                             </button>

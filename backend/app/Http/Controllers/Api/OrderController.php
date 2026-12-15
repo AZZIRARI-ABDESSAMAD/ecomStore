@@ -36,7 +36,7 @@ class OrderController extends Controller
         $order = Order::create([
             ...$validated,
             'quantity' => $quantity,
-            'total' => $quantity * 100,
+            'total' => $quantity * 119,
             'status' => 'new',
         ]);
 
