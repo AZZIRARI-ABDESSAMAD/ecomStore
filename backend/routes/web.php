@@ -31,6 +31,12 @@ Route::get('/', fn () => redirect()->route('dashboard'))->middleware('dashboard'
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('dashboard')
     ->name('dashboard');
+Route::post('/dashboard/orders', [DashboardController::class, 'store'])
+    ->middleware('dashboard')
+    ->name('dashboard.orders.store');
+Route::patch('/dashboard/orders/{order}', [DashboardController::class, 'update'])
+    ->middleware('dashboard')
+    ->name('dashboard.orders.update');
 Route::patch('/dashboard/orders/{order}/status', [DashboardController::class, 'updateStatus'])
     ->middleware('dashboard')
     ->name('dashboard.orders.status');

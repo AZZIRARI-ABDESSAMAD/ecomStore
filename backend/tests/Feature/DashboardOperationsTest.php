@@ -72,6 +72,9 @@ class DashboardOperationsTest extends TestCase
             ->assertSee('data-status-url="/dashboard/orders/', false)
             ->assertSee('data-note-url="/dashboard/orders/', false)
             ->assertSee('data-delete-url="/dashboard/orders/', false)
+            ->assertSee('id="add-order-button"', false)
+            ->assertSee('data-edit-order', false)
+            ->assertSee("const manualColors = ['Silver', 'Navy Blue', 'Pink', 'Mint Green', 'Gray', 'Black'];", false)
             ->assertSee("searchInput.addEventListener('input', updateVisibleOrders);", false)
             ->assertSee('Out for Delivery');
     }
@@ -95,6 +98,90 @@ class DashboardOperationsTest extends TestCase
             'status' => 'shipping',
             'note' => 'Deliver at 6 PM',
         ]);
+    }
+
+    public function test_manual_order_can_be_created_with_custom_status_price_and_note(): void
+    {
+        $this->withSession(['admin_authenticated' => true]);
+
+        $response = $this->postJson('/dashboard/orders', [
+            'name' => 'Manual Customer',
+            'phone' => '+212 612 345 678',
+            'city_address' => 'Rabat, Agdal',
+            'quantities' => ['Black' => 1, 'Pink' => 2, 'Mint Green' => 0, 'Navy Blue' => 0],
+            'total' => 375,
+            'status' => 'confirmed',
+            'note' => 'Call before delivery',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('order.name', 'Manual Customer')
+            ->assertJsonPath('order.quantity', 3)
+            ->assertJsonPath('order.total', 375)
+            ->assertJsonPath('order.status', 'confirmed')
+            ->assertJsonPath('order.note', 'Call before delivery')
+            ->assertJsonPath('summary.stats.total', 1)
+            ->assertJsonPath('summary.statusCounts.confirmed', 1)
+            ->assertJsonPath('summary.readyToPack.Black', 1)
+            ->assertJsonPath('summary.readyToPack.Pink', 2);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $response->json('order.id'),
+            'phone' => '+212 612 345 678',
+            'city_address' => 'Rabat, Agdal',
+        ]);
+    }
+
+    public function test_manual_order_can_be_edited_and_refreshes_dashboard_summary(): void
+    {
+        $this->withSession(['admin_authenticated' => true]);
+        $order = $this->makeOrder('confirmed', 200, ['Black' => 2]);
+
+        $this->patchJson("/dashboard/orders/{$order->id}", [
+            'name' => 'Updated Customer',
+            'phone' => '0712345678',
+            'city_address' => 'Marrakech',
+            'quantities' => ['Black' => 0, 'Pink' => 0, 'Mint Green' => 0, 'Navy Blue' => 1],
+            'total' => 149,
+            'status' => 'shipping',
+            'note' => 'Updated delivery note',
+        ])
+            ->assertOk()
+            ->assertJsonPath('message', 'Order updated.')
+            ->assertJsonPath('order.name', 'Updated Customer')
+            ->assertJsonPath('order.quantity', 1)
+            ->assertJsonPath('order.total', 149)
+            ->assertJsonPath('order.status', 'shipping')
+            ->assertJsonPath('order.note', 'Updated delivery note')
+            ->assertJsonPath('summary.statusCounts.confirmed', 0)
+            ->assertJsonPath('summary.statusCounts.shipping', 1)
+            ->assertJsonPath('summary.stats.confirmed_value', 149)
+            ->assertJsonPath('summary.readyToPack', []);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'name' => 'Updated Customer',
+            'phone' => '0712345678',
+            'city_address' => 'Marrakech',
+        ]);
+    }
+
+    public function test_manual_order_requires_at_least_one_item(): void
+    {
+        $this->withSession(['admin_authenticated' => true]);
+
+        $this->postJson('/dashboard/orders', [
+            'name' => 'Manual Customer',
+            'phone' => '0612345678',
+            'city_address' => 'Casablanca',
+            'quantities' => ['Black' => 0],
+            'total' => 119,
+            'status' => 'confirmed',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Select at least one product.');
+
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function test_moroccan_phone_numbers_are_normalized_for_whatsapp(): void

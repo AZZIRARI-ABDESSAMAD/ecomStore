@@ -83,6 +83,42 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate($this->manualOrderRules());
+        $quantity = collect($validated['quantities'])->sum();
+        abort_if($quantity < 1, 422, 'Select at least one product.');
+
+        $order = Order::create([
+            ...$validated,
+            'quantity' => $quantity,
+        ]);
+
+        return response()->json([
+            'message' => 'Order created.',
+            'order' => $order,
+            'summary' => $this->summary(),
+        ], 201);
+    }
+
+    public function update(Request $request, Order $order): JsonResponse
+    {
+        $validated = $request->validate($this->manualOrderRules());
+        $quantity = collect($validated['quantities'])->sum();
+        abort_if($quantity < 1, 422, 'Select at least one product.');
+
+        $order->update([
+            ...$validated,
+            'quantity' => $quantity,
+        ]);
+
+        return response()->json([
+            'message' => 'Order updated.',
+            'order' => $order->fresh(),
+            'summary' => $this->summary(),
+        ]);
+    }
+
     public function updateStatus(Request $request, Order $order): JsonResponse
     {
         $validated = $request->validate([
@@ -117,5 +153,19 @@ class DashboardController extends Controller
             'message' => 'Order deleted.',
             'summary' => $this->summary(),
         ]);
+    }
+
+    private function manualOrderRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:32'],
+            'city_address' => ['required', 'string', 'max:255'],
+            'quantities' => ['required', 'array:Black,Pink,Mint Green,Navy Blue,Silver,Gray'],
+            'quantities.*' => ['required', 'integer', 'min:0', 'max:10'],
+            'total' => ['required', 'integer', 'min:0', 'max:4294967295'],
+            'status' => ['required', Rule::in(array_keys(Order::STATUSES))],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ];
     }
 }
